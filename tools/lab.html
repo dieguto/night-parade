@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><title>lab</title><style>body{margin:0;background:#000}canvas{display:block}</style><canvas id="c"></canvas>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<script src="../js/core/core.js"></script><script src="../config.js"></script>
+<script src="../js/core/gl.js"></script><script src="../js/gfx/glsl.js"></script><script src="../js/gfx/scenes.js"></script>
+<script src="../js/gfx/figures.js"></script><script src="../js/gfx/masks.js"></script><script src="../js/gfx/sprites.js"></script>
+<script>
+// Bancada: desenha uma peça sozinha, sem jogar. lab({what:'scene'|'masks'|'hero'|'troupe'|'relief', ...})
+const c=document.getElementById('c');c.width=innerWidth;c.height=innerHeight;
+const G=new NP.GL(c),gl=G.gl,rng=new NP.Rng(5),base=Float32Array.from({length:65536},()=>rng.next()),d=new Float32Array(65536*4);
+for(let y=0;y<256;y++)for(let x=0;x<256;x++){const i=y*256+x;d[i*4]=base[i];d[i*4+1]=base[((y+17)&255)*256+((x+37)&255)];}
+const noise={tex:gl.createTexture()};gl.bindTexture(gl.TEXTURE_2D,noise.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,256,256,0,gl.RGBA,gl.FLOAT,d);G.filter(gl.LINEAR,gl.REPEAT);
+const show=G.program('show',NP.glsl.screen,`in vec2 uv;out vec4 o;uniform sampler2D a;uniform float flip;void main(){vec4 t=texture(a,vec2(uv.x,uv.y));vec3 c=t.rgb+(1.-t.a)*vec3(.035,.04,.05);c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);o=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1);}`);
+function present(T,x,y,w,h){gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(x,y,w,h);G.use(show,{a:T});G.fill();}
+const px=new Float32Array(4),sync=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.FLOAT,px);
+const lights=s=>({uKey:s.key,uKeyDir:[-.48,.62,.62],uFill:s.fill,uSky:s.sky,uGlow:[0,0,0]});
+function timed(name,T,p,u){const t0=performance.now();G.into(T,true);G.use(p,u);G.fill();sync();const t1=performance.now();for(let i=0;i<10;i++)G.fill();sync();console.log(name,'1o',Math.round(t1-t0),'ms; quadro',((performance.now()-t1)/10).toFixed(2),'ms');}
+function lab(q){try{
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.clearColor(.02,.02,.03,1);gl.clear(gl.COLOR_BUFFER_BIT);
+ const t=q.t??8;
+ if(q.what==='scene'){const S=NP.scenes[q.s],p=G.program(S.name,NP.glsl.screen,S.fs),T=G.target(c.width,c.height);timed(S.name,T,p,{uNoise:noise,uRes:[c.width,c.height],uTime:t,uMove:t*S.speed,uMood:q.mood||0,uFlash:q.flash||0,uSway:0});present(T,0,0,c.width,c.height);}
+ if(q.what==='masks'){const n=q.only===undefined?[0,1,2,3,4]:[q.only],w=Math.floor(c.width/n.length),sz=Math.min(w,c.height);n.forEach((m,i)=>{const M=NP.masks[m],p=G.program(M.name,NP.glsl.screen,M.fs),T=G.target(sz,sz);timed(M.name,T,p,{uNoise:noise,...lights(NP.scenes[m]),uPose:[q.yaw??.35,q.pitch??.05,0,0],uTime:t,uSpan:1.8,uPix:2/sz,uEye:q.eye??.6,uFlash:0});present(T,i*w,(c.height-sz)>>1,sz,sz);});}
+ if(q.what==='hero'){const p=G.program('hero',NP.glsl.screen,NP.figures.HERO);[0,-1,1].forEach((l,i)=>{const sz=Math.min(c.height,Math.floor(c.width/3)),T=G.target(sz,sz);timed('hero',T,p,{uNoise:noise,...lights(NP.scenes[0]),uPose:[l*.3,.35,-l*.22,l],uTime:t+i,uSpan:1.12,uPix:2/sz,uEye:0,uFlash:0});present(T,i*sz,0,sz,sz);});}
+ if(q.what==='troupe'){const p=G.program('troupe',NP.glsl.screen,NP.figures.TROUPE),T=G.target(192*12,192*4);timed('troupe',T,p,{uNoise:noise,...lights(NP.scenes[0]),uPose:[0,0,0,0],uTime:t,uSpan:1.25,uPix:2/192,uEye:0,uFlash:0});present(T,0,0,c.width,c.width/3);}
+ if(q.what==='relief'){const p=G.program('relief',NP.glsl.screen,NP.spriteShaders.RELIEF),T=G.target(c.height,c.height);timed('relief',T,p,{});present(T,0,0,c.height,c.height);}
+}catch(e){console.error(e.message.slice(0,1500))}}
+window.done=1;
+</script>

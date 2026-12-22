@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><!-- PROTOTYPE - NOT FOR PRODUCTION --><style>body{margin:0;background:#000;display:flex;flex-wrap:wrap}img{display:block}</style><body><script>
+// Junta fotos numa prancha: ?w=400&f=a.jpg|b.jpg
+const q=new URLSearchParams(location.search);Promise.all(q.get('f').split('|').map(f=>new Promise(r=>{const i=new Image();i.style.width=q.get('w')+'px';i.onload=r;i.onerror=r;i.src=f;document.body.append(i)}))).then(()=>window.done=1);
+</script>
