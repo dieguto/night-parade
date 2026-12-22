@@ -3,8 +3,8 @@
 
 Bullet hell no estilo Touhou, em WebGL2 e JavaScript puros. Sem engine, sem biblioteca, sem arquivo de imagem ou som. Abre com dois cliques em `index.html`.
 
-## Pedido (2026-12-22)
-"make a bullet hell game [...] identify Touhou's mechanics, but with current and very realistic graphics, [...] 5 phases at the beginning, each one more difficult than the other [...] no game engine just raw code and math runs fully in the browser"
+## Objetivo
+Bullet hell com as mecânicas de Touhou e gráficos atuais e realistas, em cinco fases, cada uma mais difícil que a anterior. Só código e matemática, rodando inteiro no navegador.
 
 ## Decidido por mim, ainda não confirmado
 Nome, história (o cortejo da noite que não acaba), a andarilha Suzu, os cinco chefes-máscara, textos em inglês, música original calculada, quatro dificuldades.
